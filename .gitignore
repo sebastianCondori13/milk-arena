@@ -1,0 +1,22 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+.DS_Store
+
+# --- Milk Arena: solo lo necesario para abrir y compilar el proyecto ---
+/Tools/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Docs/ArteV2/
+*.zip
+*.blend1
