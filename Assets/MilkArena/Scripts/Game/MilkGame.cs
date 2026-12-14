@@ -257,11 +257,23 @@ namespace MilkArena
             hud.SetPump(match.Mode == GameMode.Pump, match.pumpFill.Value, match.pumpTeam.Value, match.pumpState.Value);
             if (MapInfo.I != null && match.Mode == GameMode.CaptureMilk) MapInfo.I.UpdateJarLevels(milk, choco, Time.deltaTime);
 
-            if (localDeadAt >= 0f && !Player.Combatant.Dead) OnRevived(Player.Combatant);
+            // En quien se une, el aviso de muerte (RPC) puede llegar antes que netDead: se espera un momento antes
+            // de darlo por revivido. Y si el aviso se perdió, igual se abre el panel al ver netDead.
+            bool dead = Player.Combatant.Dead;
+            if (localDeadAt < 0f && dead) EnterDead();
+            if (localDeadAt >= 0f && !dead && Time.time - localDeadAt > 0.8f) OnRevived(Player.Combatant);
             if (localDeadAt >= 0f)
             {
                 hud.ShowRespawn(localDeadAt + MilkTuning.I.respawnSeconds - Time.time);
+                if (dead && !Paused && Cursor.lockState == CursorLockMode.Locked) SetCursor(false);
             }
+        }
+
+        void EnterDead()
+        {
+            localDeadAt = Time.time;
+            hud.SetLoadoutBarVisible(true);
+            if (!Paused) SetCursor(false);
         }
 
         bool shownFfa;
@@ -392,12 +404,7 @@ namespace MilkArena
                     Player.cam.Shake(0.12f);
                 }
             }
-            if (victim == Player.Combatant)
-            {
-                localDeadAt = Time.time;
-                hud.SetLoadoutBarVisible(true);
-                if (!Paused) SetCursor(false);
-            }
+            if (victim == Player.Combatant) EnterDead();
             else if (!victim.objective && info.kind == DamageKind.Fall) hud.AddGhostLabel(victim.displayName, victim.Center);
         }
 

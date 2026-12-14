@@ -935,7 +935,16 @@ namespace MilkArena
         {
             if (loadoutRoot == null) return;
             loadoutWanted = value;
-            if (value) RefreshLoadoutBar();
+            if (value)
+            {
+                RefreshLoadoutBar();
+                // Pantallas 16:10 o 4:3 (laptops): el lienzo es más angosto que el panel; se achica para que entre entero
+                float room = canvasRect != null ? canvasRect.rect.width - 16f : 1040f;
+                float k = Mathf.Clamp(room / 1024f, 0.6f, 1f);
+                var lr = (RectTransform)loadoutRoot.transform;
+                lr.localScale = new Vector3(k, k, 1f);
+                lr.anchoredPosition = new Vector2(0f, 136f * k);
+            }
             loadoutRoot.SetActive(value && !(pauseRoot != null && pauseRoot.activeSelf));
         }
 

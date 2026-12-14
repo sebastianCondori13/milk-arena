@@ -161,7 +161,9 @@ namespace MilkArena
                 int want = Mathf.Max(0, MilkNetwork.BotTeamSize - humans);
                 if (bots < want)
                 {
-                    MapInfo.I.PickSpawn(team, out Vector3 p, out float yaw);
+                    Vector3 p; float yaw;
+                    if (freeForAll.Value) MapInfo.I.PickSpawnAny(null, out p, out yaw);
+                    else MapInfo.I.PickSpawn(team, out p, out yaw);
                     string botName = BotNames[botCounter++ % BotNames.Length] + " (bot)";
                     ServerAddBot(p, yaw, botName, team, true);
                 }

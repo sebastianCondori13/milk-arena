@@ -402,11 +402,35 @@ namespace MilkArena
             return true;
         }
 
-        void CreateRelay()
+        /// <summary>Crear sala: con bots se llena hasta 4 contra 4 (salen a medida que entran amigos); sin bots, solo personas.</summary>
+        void CreateRelay() => CreateRelay(RoomBots);
+
+        void CreateRelay(bool bots)
         {
-            // Las salas se llenan con bots hasta 4 contra 4; salen a medida que entran amigos
-            MilkNetwork.WithBots = true;
+            MilkNetwork.WithBots = bots;
             if (Begin()) MilkNetwork.I.StartRelayHost(PlayerName());
+        }
+
+        const string RoomBotsKey = "milk_room_bots";
+        static bool RoomBots
+        {
+            get => PlayerPrefs.GetInt(RoomBotsKey, 1) == 1;
+            set { PlayerPrefs.SetInt(RoomBotsKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        Button botsButton;
+
+        void ToggleRoomBots()
+        {
+            RoomBots = !RoomBots;
+            RefreshBotsLabel();
+        }
+
+        void RefreshBotsLabel()
+        {
+            if (botsButton == null) return;
+            SetLabel(botsButton, RoomBots ? "Con bots" : "Sin bots");
+            var ic = botsButton.transform.Find("Ícono");
+            if (ic != null) ic.GetComponent<Image>().sprite = S(RoomBots ? "i_bear" : "i_users");
         }
 
         void JoinRelay()
@@ -478,7 +502,7 @@ namespace MilkArena
                 SetStatus("No hay salas abiertas: creando una pública con bots...");
                 MilkRooms.Public = true;
                 RefreshPublicLabel();
-                CreateRelay();
+                CreateRelay(true);
             }
         }
 
@@ -536,9 +560,11 @@ namespace MilkArena
             roomsEmpty.textWrappingMode = TextWrappingModes.Normal;
 
             // Crear sala (pública o privada) y unirse con código
-            Button(card.transform, "teal", "Crear sala", "plus", CC, new Vector2(-150f, -48f), new Vector2(240f, 52f), CreateRelay, 22f);
-            publicButton = Button(card.transform, "cream", "Pública", "users", CC, new Vector2(42f, -48f), new Vector2(132f, 52f), TogglePublic, 18f);
-            Text(card.transform, "Quién puede entrar", 12f, BrownSoft, false, CC, new Vector2(42f, -82f), new Vector2(160f, 16f));
+            Button(card.transform, "teal", "Crear sala", "plus", CC, new Vector2(-168f, -48f), new Vector2(210f, 52f), CreateRelay, 22f);
+            publicButton = Button(card.transform, "cream", "Pública", "users", CC, new Vector2(4f, -48f), new Vector2(126f, 52f), TogglePublic, 18f);
+            Text(card.transform, "Quién puede entrar", 12f, BrownSoft, false, CC, new Vector2(4f, -82f), new Vector2(150f, 16f));
+            botsButton = Button(card.transform, "cream", "Con bots", "bear", CC, new Vector2(170f, -48f), new Vector2(150f, 52f), ToggleRoomBots, 18f);
+            Text(card.transform, "Bots o solo amigos", 12f, BrownSoft, false, CC, new Vector2(170f, -82f), new Vector2(160f, 16f));
             codeField = Field(card.transform, "Código del amigo", "lock", new Vector2(-104f, -120f), new Vector2(330f, 46f));
             codeField.characterLimit = 12;
             Button(card.transform, "brown", "Unirse", "play", CC, new Vector2(150f, -120f), new Vector2(150f, 48f), JoinRelay, 20f);
@@ -551,6 +577,7 @@ namespace MilkArena
             roomsStatus = Text(card.transform, "", 14f, Brown, true, CC, new Vector2(0f, -236f), new Vector2(540f, 22f));
             roomsStatus.overflowMode = TextOverflowModes.Ellipsis;
             RefreshPublicLabel();
+            RefreshBotsLabel();
             roomsRoot.SetActive(false);
         }
 
